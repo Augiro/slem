@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>SLEM</title>
+<link rel="stylesheet" href="/style.css">
+<!-- Wails' runtime, needed for dropping files on the window. -->
+<script src="/wails/runtime.js" type="module"></script>
+<script src="/app.js" defer></script>
+</head>
+<body data-file-drop-target>
+<header>
+  <select id="game" title="Game"></select>
+  <button id="startStop" class="primary">Start</button>
+  <span id="status">Idle</span>
+  <span class="spacer"></span>
+  <button id="import">Import</button>
+  <button id="youtube">YouTube</button>
+  <button id="settings">Settings</button>
+  <button id="help">Setup help</button>
+</header>
+
+<div id="setup" class="banner" hidden>
+  <div>
+    <strong>SLEM needs a virtual microphone.</strong>
+    Install VB-CABLE, then restart your PC. VB-CABLE is donationware by VB-Audio; donations to them are welcome.
+  </div>
+  <button id="installCable" class="primary">Install VB-CABLE</button>
+  <button id="vbsite">vb-cable.com</button>
+</div>
+<div id="warnings"></div>
+
+<main>
+  <table>
+    <thead><tr><th>Loaded</th><th class="num">#</th><th>Track</th><th>Bind</th><th class="num">Volume</th><th>Trimmed</th><th>Tags</th></tr></thead>
+    <tbody id="tracks"></tbody>
+  </table>
+  <p id="empty" hidden>No tracks yet. Click Import or drop files here.</p>
+</main>
+
+<footer>
+  <button id="playKey">Play key</button>
+  <span id="notice" role="status"></span>
+  <span class="spacer"></span>
+  <progress id="progress" hidden></progress>
+  <span id="busy"></span>
+</footer>
+
+<ul id="menu" hidden>
+  <li data-act="load">Load</li>
+  <li data-act="bind" data-one>Set bind…</li>
+  <li data-act="unbind">Remove bind</li>
+  <li data-act="volume">Set volume…</li>
+  <li data-act="trim" data-one>Trim…</li>
+  <li data-act="rename" data-one>Rename…</li>
+  <li data-act="reveal" data-one>Show in folder</li>
+  <li data-act="delete">Delete…</li>
+  <li data-act="refresh">Refresh list</li>
+</ul>
+
+<dialog id="ask">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <input id="askInput" autocomplete="off" spellcheck="false">
+    <select id="askSelect"></select>
+    <div class="row" id="askRange"><input type="range" id="range" min="0" max="200" step="10"><input type="number" id="rangeNumber" min="0" max="200"></div>
+    <div class="buttons"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="askOk">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="trimDialog">
+  <h2 id="trimTitle">Trim</h2>
+  <canvas id="wave" width="720" height="160"></canvas>
+  <div class="row">
+    <label>Start (s) <input type="number" id="trimStart" min="0" step="0.01"></label>
+    <label>End (s) <input type="number" id="trimEnd" min="0" step="0.01"></label>
+    <button id="trimPlay">Play</button>
+    <button id="trimReset">Reset</button>
+    <span class="spacer"></span>
+    <button id="trimCancel">Cancel</button>
+    <button id="trimDone" class="primary">Done</button>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog">
+  <form id="settingsForm">
+    <h2>Settings</h2>
+    <fieldset><legend>Keys</legend>
+      <label>Play key <select name="playKey" data-keys></select></label>
+      <label>Relay key <select name="relayKey" data-keys></select></label>
+      <label class="check"><input type="checkbox" name="holdToPlay"> Hold to play</label>
+      <label class="check"><input type="checkbox" name="loopback"> Hear yourself in game</label>
+      <label class="check"><input type="checkbox" name="writeTags"> Show tags in console</label>
+      <label>Delay before the sound starts (ms) <input type="number" name="startDelayMs" min="0" max="2000" step="10"></label>
+    </fieldset>
+    <fieldset><legend>Sound devices</legend>
+      <label>Virtual cable input <select name="outputDevice"></select></label>
+      <label class="check"><input type="checkbox" name="micEnabled"> Pass my microphone through, so I can still talk</label>
+      <label>My microphone <select name="micDevice"></select></label>
+      <label>While a track plays <select name="micMode"><option value="mute">mute my mic</option><option value="duck">lower my mic</option><option value="keep">keep my mic</option></select></label>
+      <div class="row"><button type="button" id="testCable">Test the cable</button><button type="button" id="installCable2">Install VB-CABLE</button></div>
+    </fieldset>
+    <fieldset><legend>Program</legend>
+      <label class="check"><input type="checkbox" name="startEnabled"> Start enabled</label>
+      <label class="check"><input type="checkbox" name="startMinimized"> Start minimized</label>
+      <label class="check"><input type="checkbox" name="minimizeToTray"> Minimize to system tray</label>
+      <div class="row"><button type="button" id="importSlam">Import from SLAM…</button><button type="button" id="updateYoutube">Update YouTube tools</button><button type="button" id="openData">Open data folder</button></div>
+    </fieldset>
+    <fieldset><legend>Game folders</legend>
+      <label class="check"><input type="checkbox" name="overrideFolders"> Override folder detection</label>
+      <label>steamapps <span class="row"><input name="steamappsDir"><button type="button" data-browse="steamappsDir">…</button></span></label>
+      <label>userdata <span class="row"><input name="userdataDir"><button type="button" data-browse="userdataDir">…</button></span></label>
+    </fieldset>
+    <div class="buttons"><span id="version"></span><span class="spacer"></span><button type="button" id="settingsCancel">Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="helpDialog">
+  <form method="dialog">
+    <h2>Setup</h2>
+    <ol>
+      <li>Install VB-CABLE and restart your PC.</li>
+      <li>Keep your speakers or headset as the default <em>output</em> in Windows Sound settings.</li>
+      <li>In Steam, open Friends &amp; Chat settings, then Voice, and set the input device to <strong>CABLE Output</strong>. If the game still hears your normal mic, also make CABLE Output the default <em>input</em> in Windows.</li>
+      <li>There, turn off noise suppression, echo cancellation, automatic gain control and the voice activation threshold. They mangle music.</li>
+      <li>In SLEM, click Start. In the game console, type <code>exec slam</code>.</li>
+      <li>Type <code>list</code> to see your tracks, then a track number or tag to load one. Press your play key.</li>
+    </ol>
+    <p>SLEM must be running for your own voice to reach the game, because the game now listens to the cable.</p>
+    <div class="buttons"><button value="ok" class="primary">Close</button></div>
+  </form>
+</dialog>
+</body>
+</html>
