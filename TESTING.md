@@ -1,8 +1,8 @@
 # Testing SLEM on Windows
 
-Thanks for testing. Nothing here has run on a real Windows PC yet, so anything
-odd is worth reporting. Windows SmartScreen will warn because the programs are
-not signed: More info → Run anyway.
+Thanks for testing. A first tester reports that SLEM works, but it is still
+early, so anything odd is worth reporting. Windows SmartScreen will warn
+because the programs are not signed: More info → Run anyway.
 
 ## Part 1: does it work at all? (about 10 minutes)
 

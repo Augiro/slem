@@ -143,6 +143,14 @@ func TestPlayThroughTheCable(t *testing.T) {
 	}
 }
 
+func TestNoInstallOverAnExistingCable(t *testing.T) {
+	a, _, _ := setup(t, withCable())
+	a.Run()
+	if err := a.InstallCable(); err == nil {
+		t.Fatal("started the installer although the cable is there")
+	}
+}
+
 func TestLibraryChangeMarksConfigStale(t *testing.T) {
 	a, cfgDir, _ := setup(t, withCable())
 	if err := a.Start(); err != nil {

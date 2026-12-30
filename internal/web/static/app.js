@@ -62,6 +62,8 @@ function render() {
   $('playKey').textContent = `Play key: "${s.settings.playKey}"`;
 
   $('setup').hidden = s.devices.cableInstalled || s.settings.outputDevice !== '';
+  // VB-Audio's installer offers to remove a cable that is already there.
+  $('installCable2').hidden = s.devices.cableInstalled;
   const warnings = [...(s.devices.warnings || [])].filter((w) => $('setup').hidden || !w.startsWith('VB-CABLE is not'));
   if (s.cfgStale) warnings.push('Your tracks or keys changed. Type "exec slam" in the console again.');
   const box = $('warnings');

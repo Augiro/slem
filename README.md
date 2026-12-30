@@ -5,7 +5,9 @@ Play sounds over voice chat in Team Fortress 2 and other Source games, the way
 WAV file (`voice_inputfromfile`). SLEM instead plays into a virtual microphone,
 so it works with the Steam voice codec.
 
-Windows 10/11, 64 bit, with the WebView2 runtime (part of Windows 11). Status: **early, not yet verified in game**.
+Windows 10/11, 64 bit, with the WebView2 runtime (part of Windows 11). 
+Status: **early**. A first tester reports that it works (December 2026). Games
+other than TF2 are untested.
 
 ## Setup
 

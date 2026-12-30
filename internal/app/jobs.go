@@ -160,6 +160,10 @@ func (a *App) UpdateYouTube() error {
 
 // InstallCable downloads VB-CABLE and starts VB-Audio's installer.
 func (a *App) InstallCable() error {
+	// VB-Audio's installer would offer to remove the driver instead.
+	if a.deviceState().CableInstalled {
+		return errors.New("VB-CABLE is already installed")
+	}
 	return a.job("Getting VB-CABLE", 0, func(ctx context.Context, _ func()) (string, error) {
 		if err := cable.Install(ctx, filepath.Join(a.opt.DataDir, "tmp")); err != nil {
 			return "", err
