@@ -25,4 +25,26 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: slem-windows-x64
-          path: dist/slem-windows-x64.zip
+          path: |
+            dist/slem-windows-x64.zip
+            dist/ffmpeg-source-*.tar.gz
+  # Runs the conversion test against the FFmpeg that ships.
+  smoke:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: slem-windows-x64
+          path: artifact
+      - shell: bash
+        run: |
+          unzip -q artifact/slem-windows-x64.zip -d unpacked
+          export PATH="$PWD/unpacked/SLEM/ffmpeg:$PATH"
+          [ "$(command -v ffmpeg)" = "$PWD/unpacked/SLEM/ffmpeg/ffmpeg" ]
+          ffmpeg -version
+          go test -count=1 -v -run 'TestConvert$' ./internal/media

@@ -50,7 +50,8 @@ files and reads the one the game writes back.
 
 ## Building
 
-Needs Go and mingw-w64 (`brew install mingw-w64`).
+Needs Go, git, make and mingw-w64 (`brew install mingw-w64`). The first build
+compiles FFmpeg, which takes a few minutes.
 
     go test ./...
     ./scripts/build-windows.sh       # dist/slem-windows-x64.zip
@@ -60,4 +61,5 @@ Needs Go and mingw-w64 (`brew install mingw-w64`).
 
 Based on SLAM (MIT). Uses [miniaudio](https://miniaud.io) via malgo,
 [Wails](https://wails.io), [FFmpeg](https://ffmpeg.org) (LGPL), and optionally
-yt-dlp and Deno.
+yt-dlp and Deno. The download's `licenses` and `ffmpeg` folders hold their
+licence texts.
