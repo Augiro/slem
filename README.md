@@ -1,5 +1,7 @@
 # SLEM: Source Live Emulated Mixer
 
+> **Disclaimer:** SLEM is made entirely by AI.
+
 Play sounds over voice chat in Team Fortress 2 and other Source games, the way
 [SLAM](https://github.com/SilentSys/SLAM) did. SLAM relied on the game reading a
 WAV file (`voice_inputfromfile`). SLEM instead plays into a virtual microphone,
