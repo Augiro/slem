@@ -21,6 +21,10 @@ jobs:
         with:
           go-version-file: go.mod
       - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+      - uses: actions/cache@v4
+        with:
+          path: dist/cache
+          key: ffmpeg-${{ hashFiles('scripts/build-ffmpeg.sh') }}
       - run: ./scripts/build-windows.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -43,7 +47,7 @@ jobs:
           path: artifact
       - shell: bash
         run: |
-          unzip -q artifact/slem-windows-x64.zip -d unpacked
+          7z x -y -ounpacked artifact/slem-windows-x64.zip >/dev/null
           export PATH="$PWD/unpacked/SLEM/ffmpeg:$PATH"
           [ "$(command -v ffmpeg)" = "$PWD/unpacked/SLEM/ffmpeg/ffmpeg" ]
           ffmpeg -version
